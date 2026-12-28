@@ -1,0 +1,18 @@
+{
+  "provider": "auto",
+  "cloudPreference": "gemini",
+  "ollamaBaseUrl": "http://127.0.0.1:11434",
+  "ollamaLocalModel": "",
+  "ollamaThink": false,
+  "autoEscalate": true,
+  "agentMode": true,
+  "bridge": {
+    "host": "0.0.0.0",
+    "port": 8787,
+    "tokenFile": "~/.local/share/nessie-companion/phone-bridge.token"
+  },
+  "tts": {
+    "engine": "espeak",
+    "piperVoice": ""
+  }
+}

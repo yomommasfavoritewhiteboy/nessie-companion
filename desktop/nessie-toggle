@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# nessie-toggle: one-command switch for the Nessie desktop companion service.
+# Running -> stops it cleanly. Stopped -> starts it.
+# Does NOT disable login autostart and does NOT touch Ollama or the phone bridge.
+set -u
+SERVICE="nessie-companion.service"
+APP_DIR="${NESSIE_INSTALL_DIR:-$HOME/apps/nessie-companion}"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=/run/user/$(id -u)/bus}"
+
+exec 9>"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/nessie-toggle.lock"
+flock -w 30 9 || exit 1
+
+companion_pids() {
+  local p cmd
+  for p in $(pgrep -u "$(id -u)" -f 'nessie-companion' 2>/dev/null); do
+    [ "$p" = "$$" ] && continue
+    cmd=$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null) || continue
+    case "$cmd" in
+      *nessie-toggle*|*nessie-phone-bridge*) continue ;;
+    esac
+    case "$cmd" in
+      *"$APP_DIR/node_modules/"*"electron"*|*"$APP_DIR/scripts/launch-service.sh"*|*"$APP_DIR/launch.sh"*|*"electron $APP_DIR"*)
+        echo "$p" ;;
+    esac
+  done
+}
+
+notify() {
+  notify-send -a Nessie -i "$1" "$2" 2>/dev/null || true
+}
+
+stop_nessie() {
+  systemctl --user stop "$SERVICE" 2>/dev/null || true
+  sleep 1
+  local pids
+  pids=$(companion_pids)
+  [ -n "$pids" ] && kill -TERM $pids 2>/dev/null
+  sleep 1
+  pids=$(companion_pids)
+  [ -n "$pids" ] && kill -KILL $pids 2>/dev/null
+  systemctl --user reset-failed "$SERVICE" 2>/dev/null || true
+  if systemctl --user is-active --quiet "$SERVICE" || [ -n "$(companion_pids)" ]; then
+    notify dialog-warning "Nessie still running"
+    exit 1
+  fi
+  notify process-stop "Nessie off"
+}
+
+start_nessie() {
+  systemctl --user reset-failed "$SERVICE" 2>/dev/null || true
+  systemctl --user start "$SERVICE"
+  sleep 3
+  if systemctl --user is-active --quiet "$SERVICE"; then
+    notify media-playback-start "Nessie on"
+  else
+    notify dialog-warning "Nessie failed to start"
+    exit 1
+  fi
+}
+
+case "${1:-toggle}" in
+  status)
+    if systemctl --user is-active --quiet "$SERVICE" || [ -n "$(companion_pids)" ]; then echo on; else echo off; fi ;;
+  off|stop) stop_nessie ;;
+  on|start) start_nessie ;;
+  toggle)
+    if systemctl --user is-active --quiet "$SERVICE" || [ -n "$(companion_pids)" ]; then
+      stop_nessie
+    else
+      start_nessie
+    fi ;;
+  *) echo "usage: nessie-toggle [toggle|on|off|status]" >&2; exit 2 ;;
+esac

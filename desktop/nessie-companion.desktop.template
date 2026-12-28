@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Nessie Companion
+Comment=Private personal Linux desktop AI companion
+Exec=__INSTALL_DIR__/launch.sh
+Path=__INSTALL_DIR__
+Terminal=false
+Categories=Utility;AudioVideo;
+StartupNotify=true
+Keywords=AI;Companion;VRM;Ollama;Nessie;

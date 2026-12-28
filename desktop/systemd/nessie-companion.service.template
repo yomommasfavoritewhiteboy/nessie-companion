@@ -1,0 +1,14 @@
+[Unit]
+Description=Nessie Desktop Companion
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=__INSTALL_DIR__/scripts/launch-service.sh
+Restart=on-failure
+RestartSec=5
+Environment=ELECTRON_OZONE_PLATFORM_HINT=auto
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,22 @@
+{
+  "name": "nessie-companion-desktop",
+  "version": "1.0.0",
+  "description": "Nessie — Linux desktop AI companion with 3D VRM avatar, local Ollama + optional cloud backends, voice/TTS, sandboxed tools, and an HTTP phone bridge.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "bridge": "node bridge/nessie-phone-bridge.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@mcp-ui/client": "^5.17.3",
+    "@mcp-ui/server": "^6.1.0",
+    "@pixiv/three-vrm": "^3.4.5",
+    "dotenv": "^16.4.7",
+    "openai": "^4.85.0",
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

@@ -1,0 +1,25 @@
+# Dependencies & build outputs
+node_modules/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Local config, secrets & personal state
+.env
+desktop/.env
+desktop/sandbox/
+desktop/logs/
+chat-history.json
+memory.json
+notes.md
+provider-settings.json
+avatar-settings.json
+phone-bridge.token
+*.token
+*.log
+.DS_Store

@@ -1,0 +1,52 @@
+#!/bin/sh
+# Block or allow NEW USB devices only. Already-connected devices are never deauthorized.
+# Usage: companion-usb lock|unlock|status
+# Safe default: on unlock (and after a reboot) authorized_default is 1.
+set -eu
+STATE=/run/companion-usb-lock
+
+lock() {
+  for d in /sys/bus/usb/devices/usb*; do
+    [ -f "$d/authorized_default" ] || continue
+    echo 0 > "$d/authorized_default"
+  done
+  mkdir -p /run
+  date -Iseconds > "$STATE"
+  echo "usb-lock: new devices blocked (built-in and already-plugged devices unchanged)"
+}
+
+unlock() {
+  for d in /sys/bus/usb/devices/usb*; do
+    [ -f "$d/authorized_default" ] || continue
+    echo 1 > "$d/authorized_default"
+  done
+  # Allow any device that was plugged during the lock, without a replug.
+  for d in /sys/bus/usb/devices/*; do
+    [ -f "$d/authorized" ] || continue
+    case "$d" in
+      */usb[0-9]*) continue ;;
+    esac
+    cur=$(cat "$d/authorized" 2>/dev/null || echo 1)
+    if [ "$cur" = "0" ]; then
+      echo 1 > "$d/authorized" || true
+    fi
+  done
+  rm -f "$STATE"
+  echo "usb-lock: new devices allowed again"
+}
+
+status() {
+  echo "state_file=$( [ -f "$STATE" ] && echo locked || echo unlocked )"
+  for d in /sys/bus/usb/devices/usb*; do
+    [ -f "$d/authorized_default" ] || continue
+    printf '%s default=%s authorized=%s\n' "$d" "$(cat "$d/authorized_default")" "$(cat "$d/authorized")"
+  done
+}
+
+cmd=${1:-status}
+case "$cmd" in
+  lock) lock ;;
+  unlock) unlock ;;
+  status) status ;;
+  *) echo "usage: $0 lock|unlock|status" >&2; exit 2 ;;
+esac

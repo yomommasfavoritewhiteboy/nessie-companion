@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.nessiecompanion.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.nessiecompanion.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            def ksPath = System.getenv('NESSIE_KEYSTORE_PATH') ?: (System.getProperty('user.home') + '/.android/debug.keystore')
+            storeFile file(ksPath)
+            storePassword System.getenv('NESSIE_KEYSTORE_PASS') ?: 'android'
+            keyAlias System.getenv('NESSIE_KEY_ALIAS') ?: 'androiddebugkey'
+            keyPassword System.getenv('NESSIE_KEY_PASS') ?: 'android'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
